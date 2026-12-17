@@ -67,7 +67,9 @@ spec:
       targetPort: 9000
       nodePort: 30900   # mapped to 127.0.0.1:18400 on the host by kind
 ---
-# The GPU node advertises 4 units; the namespace may hold only 2 at a time.
+# The GPU node advertises 4 units; the namespace is budgeted 2. This is an admission-time
+# budget, not a strict concurrency cap: the scoring Job's parallelism (set in
+# scripts/experiment.py) is kept at or below it. See the README limits section.
 apiVersion: v1
 kind: ResourceQuota
 metadata:

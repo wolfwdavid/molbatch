@@ -4,12 +4,12 @@
   "pods_killed": 4,
   "retries": 4,
   "shards_computed_more_than_once": 0,
-  "wall_seconds": 303.8,
+  "wall_seconds": 165.7,
   "gpu_quota": 2,
   "gpu_node_capacity": 4,
   "peak_gpu_pods": 2,
   "molecules_in": 2400,
   "molecules_scored_rows": 2400,
   "molecules_valid": 2400
-} {"jobs": "...", "wall_seconds": 157.8, "shards_skipped": 24, "shards_recomputed": 0, "outputs_unchanged": true}
-wrote <project>\results\r20261216-212752.json
+} {"jobs": "...", "wall_seconds": 42.1, "shards_skipped": 24, "shards_recomputed": 0, "outputs_unchanged": true}
+wrote <project>\results\r20261217-013927.json

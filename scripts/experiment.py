@@ -21,9 +21,12 @@ POLL_SECONDS = 0.5
 # Real compute per shard is too short to interrupt reliably, so each pod pads its
 # compute step to sim_seconds. Pods are killed only after their worker has written
 # its "started" marker, i.e. while the shard is in progress.
+# Score parallelism must not exceed the simulated-GPU quota in k8s/base.yaml: the Job's
+# parallelism is the strict concurrency cap. The quota's usage counter is recalculated from
+# an eventually consistent pod cache and can drop the charge of a pod admitted a moment ago.
 STAGES = {
     "featurize": {"parallelism": 3, "sim_seconds": 8, "kills": ["delete", "delete"]},
-    "score": {"parallelism": 4, "sim_seconds": 10, "kills": ["evict", "delete"]},
+    "score": {"parallelism": 2, "sim_seconds": 10, "kills": ["evict", "delete"]},
 }
 OUTPUT_KIND = {"featurize": "features", "score": "scores"}
 
