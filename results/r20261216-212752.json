@@ -1,0 +1,146 @@
+{
+  "run_id": "r20261216-212752",
+  "cluster": {
+    "kubernetes": "v1.36.4",
+    "nodes": [
+      {
+        "name": "genesis-batch-control-plane",
+        "pool": "control-plane",
+        "simulated_gpus": 0
+      },
+      {
+        "name": "genesis-batch-worker",
+        "pool": "cpu",
+        "simulated_gpus": 0
+      },
+      {
+        "name": "genesis-batch-worker2",
+        "pool": "gpu",
+        "simulated_gpus": 4
+      }
+    ]
+  },
+  "dataset": {
+    "source": "ChEMBL web services, https://www.ebi.ac.uk/chembl/api/data/molecule.json?max_phase=4&molecule_type=Small%20molecule&only=molecule_chembl_id,molecule_structures&limit=1000&offset=N",
+    "chembl_db_version": "ChEMBL_37",
+    "chembl_release_date": "2026-05-01",
+    "licence": "CC BY-SA 3.0 Unported",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "molecules": 2400,
+    "shards": 12,
+    "molecules_per_shard": 200
+  },
+  "poll_seconds": 0.5,
+  "stages": {
+    "featurize": {
+      "job": "featurize-r20261216-212752",
+      "result": "Complete",
+      "wall_seconds": 113.7,
+      "parallelism": 3,
+      "simulated_compute_seconds": 8,
+      "job_status_succeeded": 12,
+      "job_status_failed": 2,
+      "pods_observed": 14,
+      "pods_killed": [
+        {
+          "pod": "featurize-r20261216-212752-0-8qwl2",
+          "method": "delete"
+        },
+        {
+          "pod": "featurize-r20261216-212752-1-4m95t",
+          "method": "delete"
+        }
+      ],
+      "peak_live_pods": 3,
+      "peak_running_pods": 3,
+      "samples": 67,
+      "quota_rejection_events": 0,
+      "shards_with_output": 12,
+      "attempts": 14,
+      "retries": 2,
+      "attempts_interrupted_before_output": 2,
+      "shards_computed_more_than_once": 0
+    },
+    "score": {
+      "job": "score-r20261216-212752",
+      "result": "Complete",
+      "wall_seconds": 190.2,
+      "parallelism": 4,
+      "simulated_compute_seconds": 10,
+      "job_status_succeeded": 12,
+      "job_status_failed": 1,
+      "pods_observed": 14,
+      "pods_killed": [
+        {
+          "pod": "score-r20261216-212752-0-2kxsg",
+          "method": "evict"
+        },
+        {
+          "pod": "score-r20261216-212752-2-br82m",
+          "method": "delete"
+        }
+      ],
+      "peak_live_pods": 2,
+      "peak_running_pods": 2,
+      "samples": 99,
+      "quota_rejection_events": 25,
+      "shards_with_output": 12,
+      "attempts": 14,
+      "retries": 2,
+      "attempts_interrupted_before_output": 2,
+      "shards_computed_more_than_once": 0
+    }
+  },
+  "totals": {
+    "shards": 24,
+    "shards_completed": 24,
+    "pods_killed": 4,
+    "retries": 4,
+    "shards_computed_more_than_once": 0,
+    "wall_seconds": 303.8,
+    "gpu_quota": 2,
+    "gpu_node_capacity": 4,
+    "peak_gpu_pods": 2,
+    "molecules_in": 2400,
+    "molecules_scored_rows": 2400,
+    "molecules_valid": 2400
+  },
+  "rerun": {
+    "jobs": {
+      "featurize": {
+        "job": "featurize-r20261216-212752-rerun",
+        "result": "Complete",
+        "wall_seconds": 69.9,
+        "parallelism": 3,
+        "simulated_compute_seconds": 8,
+        "job_status_succeeded": 12,
+        "job_status_failed": 0,
+        "pods_observed": 12,
+        "pods_killed": [],
+        "peak_live_pods": 3,
+        "peak_running_pods": 3,
+        "samples": 28,
+        "quota_rejection_events": 0
+      },
+      "score": {
+        "job": "score-r20261216-212752-rerun",
+        "result": "Complete",
+        "wall_seconds": 87.9,
+        "parallelism": 4,
+        "simulated_compute_seconds": 10,
+        "job_status_succeeded": 12,
+        "job_status_failed": 0,
+        "pods_observed": 12,
+        "pods_killed": [],
+        "peak_live_pods": 3,
+        "peak_running_pods": 3,
+        "samples": 40,
+        "quota_rejection_events": 25
+      }
+    },
+    "wall_seconds": 157.8,
+    "shards_skipped": 24,
+    "shards_recomputed": 0,
+    "outputs_unchanged": true
+  }
+}

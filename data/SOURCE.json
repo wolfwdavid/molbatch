@@ -1,0 +1,8 @@
+{
+  "source": "ChEMBL web services, https://www.ebi.ac.uk/chembl/api/data/molecule.json?max_phase=4&molecule_type=Small%20molecule&only=molecule_chembl_id,molecule_structures&limit=1000&offset=N",
+  "chembl_db_version": "ChEMBL_37",
+  "chembl_release_date": "2026-05-01",
+  "licence": "CC BY-SA 3.0 Unported",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "molecules": 2400
+}

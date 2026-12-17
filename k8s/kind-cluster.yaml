@@ -1,0 +1,21 @@
+# 1 control plane + one worker per pool. Node labels are set here; the taint and
+# the simulated GPU resource are applied by scripts/cluster.sh after creation.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: genesis-batch
+networking:
+  apiServerAddress: 127.0.0.1
+  apiServerPort: 18443
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    extraPortMappings:
+      - containerPort: 30900   # MinIO S3 API NodePort
+        hostPort: 18400
+        listenAddress: 127.0.0.1
+  - role: worker
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    labels: {pool: cpu}
+  - role: worker
+    image: kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+    labels: {pool: gpu}

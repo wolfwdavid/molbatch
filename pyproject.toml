@@ -1,0 +1,20 @@
+[project]
+name = "molbatch"
+version = "0.1.0"
+description = "Idempotent sharded molecular batch pipeline for Kubernetes Indexed Jobs"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "boto3>=1.45.2",
+    "numpy>=2.5.5",
+    "rdkit>=2026.9.3",
+    "torch>=2.15.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

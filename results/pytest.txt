@@ -1,0 +1,20 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0 -- <project>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <project>
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/test_shard.py::test_computes_once_then_skips PASSED                [  9%]
+tests/test_shard.py::test_crash_in_compute_leaves_no_output_and_retry_succeeds PASSED [ 18%]
+tests/test_shard.py::test_crash_during_write_leaves_no_partial_object PASSED [ 27%]
+tests/test_shard.py::test_put_if_absent_never_overwrites PASSED          [ 36%]
+tests/test_shard.py::test_losing_writer_is_reported_and_output_kept PASSED [ 45%]
+tests/test_shard.py::test_missing_input_is_not_retriable PASSED          [ 54%]
+tests/test_stages.py::test_known_descriptors PASSED                      [ 63%]
+tests/test_stages.py::test_fingerprint_is_deterministic_and_structure_dependent PASSED [ 72%]
+tests/test_stages.py::test_invalid_smiles_returns_none PASSED            [ 81%]
+tests/test_stages.py::test_featurize_shard_keeps_invalid_rows_flagged PASSED [ 90%]
+tests/test_stages.py::test_score_is_deterministic_and_bounded PASSED     [100%]
+
+============================= 11 passed in 9.60s ==============================

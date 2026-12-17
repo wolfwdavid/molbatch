@@ -1,0 +1,78 @@
+# Namespace, object storage and the quota that makes the "GPU" stage queue.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: genesis
+---
+# Local development credentials for a throwaway cluster. Not a secret-management example.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: minio-credentials
+  namespace: genesis
+stringData:
+  AWS_ACCESS_KEY_ID: genesis-local
+  AWS_SECRET_ACCESS_KEY: genesis-local-secret
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: genesis
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: minio}
+  template:
+    metadata:
+      labels: {app: minio}
+    spec:
+      nodeSelector: {pool: cpu}
+      containers:
+        - name: minio
+          # The upstream minio/minio tags are no longer on Docker Hub or Quay; this is the
+          # Chainguard build of MinIO, pinned by digest.
+          image: cgr.dev/chainguard/minio@sha256:28f164c066f5ed71e8735361910308da83c38782dd239e9a1218f515063a4f9c
+          args: [server, /data]
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom: {secretKeyRef: {name: minio-credentials, key: AWS_ACCESS_KEY_ID}}
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom: {secretKeyRef: {name: minio-credentials, key: AWS_SECRET_ACCESS_KEY}}
+          ports:
+            - containerPort: 9000
+          readinessProbe:
+            httpGet: {path: /minio/health/ready, port: 9000}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          emptyDir: {}   # objects are lost if this pod is rescheduled; fine for a demo
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: genesis
+spec:
+  type: NodePort
+  selector: {app: minio}
+  ports:
+    - port: 9000
+      targetPort: 9000
+      nodePort: 30900   # mapped to 127.0.0.1:18400 on the host by kind
+---
+# The GPU node advertises 4 units; the namespace may hold only 2 at a time.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: gpu-quota
+  namespace: genesis
+spec:
+  hard:
+    requests.example.com/gpu: "2"

@@ -1,0 +1,49 @@
+# Stage B: one pod per shard on the simulated GPU pool. The dollar-brace fields are filled in by scripts/experiment.py.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${JOB_NAME}
+  namespace: genesis
+  labels: {stage: score, run: ${RUN_ID}}
+spec:
+  completionMode: Indexed          # shard index = JOB_COMPLETION_INDEX
+  completions: ${SHARDS}
+  parallelism: ${PARALLELISM}
+  backoffLimitPerIndex: 3          # retries are counted per shard, not per job
+  maxFailedIndexes: 0
+  podReplacementPolicy: Failed     # never two live pods for the same shard
+  activeDeadlineSeconds: 900
+  podFailurePolicy:
+    rules:
+      - action: FailIndex          # missing input: retrying cannot help
+        onExitCodes: {containerName: worker, operator: In, values: [42]}
+      - action: Ignore             # evictions/preemptions do not use up retries
+        onPodConditions:
+          - type: DisruptionTarget
+  template:
+    metadata:
+      labels: {stage: score, run: ${RUN_ID}}
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 10
+      nodeSelector: {pool: gpu}
+      tolerations:
+        - {key: pool, operator: Equal, value: gpu, effect: NoSchedule}
+      containers:
+        - name: worker
+          image: genesis-molbatch:0.1
+          imagePullPolicy: Never   # loaded into the nodes with `kind load`
+          args: [score]
+          env:
+            - {name: RUN_ID, value: "${RUN_ID}"}
+            # In an Indexed Job the hostname is <job>-<index>, the same for every retry.
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: S3_ENDPOINT, value: "http://minio.genesis.svc:9000"}
+            - {name: S3_BUCKET, value: molbatch}
+            - {name: SIMULATED_COMPUTE_SECONDS, value: "${SIM_SECONDS}"}
+          envFrom:
+            - secretRef: {name: minio-credentials}
+          resources:
+            requests: {cpu: 250m, memory: 384Mi, example.com/gpu: 1}   # simulated GPU
+            limits: {cpu: "1", memory: 768Mi, example.com/gpu: 1}
